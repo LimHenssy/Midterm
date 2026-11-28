@@ -11,10 +11,10 @@ class Database extends Config
 
     public array $default = [
         'DSN'          => '',
-        'hostname'     => 'saipokemoncenter-fit-4e4b.j.aivencloud.com',
-        'username'     => 'avnadmin',
-        'password'     => 'AVNS_U8F3tjsYK_yJlt2g0qL',
-        'database'     => 'defaultdb',
+        'hostname'     => '',
+        'username'     => '',
+        'password'     => '',
+        'database'     => '',
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',
         'pConnect'     => false,
@@ -23,12 +23,12 @@ class Database extends Config
         'DBCollat'     => 'utf8mb4_general_ci',
         'swapPre'      => '',
         'encrypt'      => [
-            'ssl_verify' => false, // Prevents self-signed cert verification failure on Render containers
+            'ssl_verify' => false,
         ],
         'compress'     => false,
         'strictOn'     => false,
         'failover'     => [],
-        'port'         => 16113,
+        'port'         => 3306,
         'numberNative' => false,
     ];
 
@@ -58,7 +58,13 @@ class Database extends Config
     {
         parent::__construct();
 
-        // Ensure no environment variables override these credentials at runtime
+        $this->default['hostname'] = env('database.default.hostname', $this->default['hostname']);
+        $this->default['username'] = env('database.default.username', $this->default['username']);
+        $this->default['password'] = env('database.default.password', $this->default['password']);
+        $this->default['database'] = env('database.default.database', $this->default['database']);
+        $this->default['DBDriver'] = env('database.default.DBDriver', $this->default['DBDriver']);
+        $this->default['port']     = (int) env('database.default.port', $this->default['port']);
+
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
