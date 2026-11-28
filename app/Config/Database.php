@@ -23,7 +23,7 @@ class Database extends Config
         'DBCollat'     => 'utf8mb4_general_ci',
         'swapPre'      => '',
         'encrypt'      => [
-            'ssl_verify' => false,
+            'ssl_verify' => false, // Prevents self-signed cert verification failure on Render containers
         ],
         'compress'     => false,
         'strictOn'     => false,
@@ -58,12 +58,25 @@ class Database extends Config
     {
         parent::__construct();
 
-        $this->default['hostname'] = env('database.default.hostname', $this->default['hostname']);
-        $this->default['username'] = env('database.default.username', $this->default['username']);
-        $this->default['password'] = env('database.default.password', $this->default['password']);
-        $this->default['database'] = env('database.default.database', $this->default['database']);
-        $this->default['DBDriver'] = env('database.default.DBDriver', $this->default['DBDriver']);
-        $this->default['port']     = (int) env('database.default.port', $this->default['port']);
+        $getEnvVar = static function (string $key, $default = '') {
+            $val = getenv($key);
+            if ($val !== false && $val !== '') {
+                return $val;
+            }
+            if (!empty($_ENV[$key])) {
+                return $_ENV[$key];
+            }
+            if (!empty($_SERVER[$key])) {
+                return $_SERVER[$key];
+            }
+            return $default;
+        };
+
+        $this->default['hostname'] = $getEnvVar('DB_HOST', $getEnvVar('database.default.hostname', $this->default['hostname']));
+        $this->default['username'] = $getEnvVar('DB_USER', $getEnvVar('database.default.username', $this->default['username']));
+        $this->default['password'] = $getEnvVar('DB_PASS', $getEnvVar('database.default.password', $this->default['password']));
+        $this->default['database'] = $getEnvVar('DB_NAME', $getEnvVar('database.default.database', $this->default['database']));
+        $this->default['port']     = (int) $getEnvVar('DB_PORT', $getEnvVar('database.default.port', $this->default['port'] ?: 3306));
 
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
